@@ -190,3 +190,24 @@ ecommerce-growth-retention-intelligence/
 - Power BI Pages 2–6 and all interactive cross-filter combinations have not yet been independently visually verified beyond Pages 1 and 7.
 
 *Transparency Note: Built with iterative AI-assisted engineering mentorship; every metric, SQL query, statistical test, Excel formula, and Power BI check was verified against actual data.*
+## Power BI Dashboard Preview
+
+### 1. Executive Overview
+
+![Executive Overview](assets/screenshots/01_executive_overview.png)
+
+### 2. Revenue & Growth
+
+![Revenue and Growth](assets/screenshots/02_revenue_growth.png)
+
+### 3. Customer Retention
+
+![Customer Retention](assets/screenshots/03_customer_retention.png)
+
+### 4. Delivery Performance
+
+![Delivery Performance](assets/screenshots/04_delivery_performance.png)
+
+### 5. Seller & Category Performance
+
+![Seller and Category Performance](assets/screenshots/05_seller_category.png) 
