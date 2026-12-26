@@ -1,0 +1,127 @@
+table fact_orders
+	lineageTag: 29ed6d0f-445a-5bb0-9732-9dc18fca2846
+
+	column order_id
+		dataType: string
+		isHidden
+		lineageTag: 1e62ed8b-b88b-5179-aaa9-d65db3f2f3a7
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column customer_id
+		dataType: string
+		isHidden
+		lineageTag: 790ee4c9-6de0-5c85-a758-c4f7904b5019
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column purchase_date_key
+		dataType: int64
+		isHidden
+		lineageTag: 3a5a7518-c6e4-51d9-b4ae-2a81e72f771b
+		summarizeBy: none
+		sourceColumn: purchase_date_key
+
+	column order_status
+		dataType: string
+		lineageTag: ef2509d8-1acc-552f-ac23-bd693f2223ea
+		summarizeBy: none
+		sourceColumn: order_status
+
+	column order_purchase_timestamp
+		dataType: dateTime
+		formatString: yyyy-MM-dd HH:mm
+		lineageTag: 11c9e915-3c49-5cc6-a07b-e5e2f4f228c9
+		summarizeBy: none
+		sourceColumn: order_purchase_timestamp
+
+	column order_approved_at
+		dataType: dateTime
+		formatString: yyyy-MM-dd HH:mm
+		lineageTag: 96e9aa31-4cc5-5c2b-a5df-593e7cd0987e
+		summarizeBy: none
+		sourceColumn: order_approved_at
+
+	column order_delivered_carrier_date
+		dataType: dateTime
+		formatString: yyyy-MM-dd HH:mm
+		lineageTag: 5d072ceb-aa1c-5039-a344-e87159888b16
+		summarizeBy: none
+		sourceColumn: order_delivered_carrier_date
+
+	column order_delivered_customer_date
+		dataType: dateTime
+		formatString: yyyy-MM-dd HH:mm
+		lineageTag: 594d3718-2e84-5040-9826-1e77f8c730b4
+		summarizeBy: none
+		sourceColumn: order_delivered_customer_date
+
+	column order_estimated_delivery_date
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: 9342ae78-57a2-5320-84ac-b404a0ea0c1f
+		summarizeBy: none
+		sourceColumn: order_estimated_delivery_date
+
+	column is_delivered_missing_date
+		dataType: boolean
+		lineageTag: 68ee4301-663c-56ad-87b7-637e29509c69
+		summarizeBy: none
+		sourceColumn: is_delivered_missing_date
+
+	column is_delivered_before_carrier
+		dataType: boolean
+		lineageTag: 13636342-137e-55c9-8d08-40fa8a2db473
+		summarizeBy: none
+		sourceColumn: is_delivered_before_carrier
+
+	column has_lifecycle_anomaly
+		dataType: boolean
+		lineageTag: 350e1c03-3337-54b2-afe8-1ec126fdd04c
+		summarizeBy: none
+		sourceColumn: has_lifecycle_anomaly
+
+	column is_core_window
+		dataType: boolean
+		lineageTag: a6059a75-504a-509e-a24f-23ab62ed1308
+		summarizeBy: none
+		sourceColumn: is_core_window
+
+	column actual_delivery_days = IF(NOT ISBLANK(fact_orders[order_delivered_customer_date]) && fact_orders[order_delivered_customer_date] >= fact_orders[order_purchase_timestamp], DATEDIFF(fact_orders[order_purchase_timestamp], fact_orders[order_delivered_customer_date], SECOND) / 86400.0)
+		dataType: double
+		formatString: 0.00
+		lineageTag: 4354bcab-21d3-5f09-97f1-8f7ba9028c5f
+		summarizeBy: none
+
+	column delivery_delay_days = IF(fact_orders[order_status] = "delivered" && NOT ISBLANK(fact_orders[order_delivered_customer_date]), DATEDIFF(INT(fact_orders[order_estimated_delivery_date]), INT(fact_orders[order_delivered_customer_date]), DAY))
+		dataType: int64
+		formatString: 0
+		lineageTag: b8c7e4da-34bc-51b2-8aa4-c3e3ede84fd8
+		summarizeBy: none
+
+	column delivery_status = SWITCH(TRUE(), fact_orders[order_status] = "delivered" && ISBLANK(fact_orders[order_delivered_customer_date]), "Delivered - Missing Date", fact_orders[order_status] = "delivered" && fact_orders[is_delivered_before_carrier], "Anomaly", fact_orders[order_status] = "delivered" && INT(fact_orders[order_delivered_customer_date]) <= INT(fact_orders[order_estimated_delivery_date]), "On Time", fact_orders[order_status] = "delivered" && INT(fact_orders[order_delivered_customer_date]) > INT(fact_orders[order_estimated_delivery_date]), "Late", "Not Delivered")
+		dataType: string
+		lineageTag: 743a2dcf-8087-5afc-ae3c-2fa3b1c3319b
+		summarizeBy: none
+
+	column delay_bucket = VAR d = fact_orders[delivery_delay_days] RETURN IF(ISBLANK(d), "Not Delivered", SWITCH(TRUE(), d < -5, "Early (>5d)", d < 0, "Early (1-5d)", d = 0, "Exact Due Date", d <= 3, "Late (1-3d)", d <= 7, "Late (4-7d)", d <= 14, "Late (8-14d)", "Late (15+d)"))
+		dataType: string
+		sortByColumn: delay_bucket_sort
+		lineageTag: 05b49207-5962-59ea-9814-632a41b11f4b
+		summarizeBy: none
+
+	column delay_bucket_sort = VAR d = fact_orders[delivery_delay_days] RETURN IF(ISBLANK(d), 99, SWITCH(TRUE(), d < -5, 1, d < 0, 2, d = 0, 3, d <= 3, 4, d <= 7, 5, d <= 14, 6, 7))
+		dataType: int64
+		isHidden
+		lineageTag: c146fb52-152a-56cc-84c8-a361f9a2ae9d
+		summarizeBy: none
+
+	partition 'fact_orders' = m
+		mode: import
+		source =
+			let
+				Source = PostgreSQL.Database(PgServer, PgDatabase),
+				Tbl = Source{[Schema="warehouse",Item="fact_orders"]}[Data],
+				SelectedCols = Table.SelectColumns(Tbl, {"order_id", "customer_id", "purchase_date_key", "order_status", "order_purchase_timestamp", "order_approved_at", "order_delivered_carrier_date", "order_delivered_customer_date", "order_estimated_delivery_date", "is_delivered_missing_date", "is_delivered_before_carrier", "has_lifecycle_anomaly", "is_core_window"})
+			in
+				SelectedCols

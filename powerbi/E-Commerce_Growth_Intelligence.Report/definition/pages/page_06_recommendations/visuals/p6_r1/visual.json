@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "p6_r1",
+  "position": {
+    "x": 20,
+    "y": 92,
+    "z": 0,
+    "height": 180,
+    "width": 610,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "1. DELIVERY OPERATIONS [P1 - CRITICAL]\n• Finding: Overall late rate is 6.79%, but AL = 21.5%, MA = 17.5%, RJ = 12.1% vs SP = 4.5%. Interstate orders take ~2x longer (15.1 vs 7.9d).\n• Action: Re-benchmark carriers on RJ/NE corridors; onboard regional sellers outside SP.\n• KPI: Late delivery % by state; median delivery days.\n• Risk/Limit: No actual carrier cost or strike data available.",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "9.5pt",
+                      "fontWeight": "normal",
+                      "color": "#1E293B"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

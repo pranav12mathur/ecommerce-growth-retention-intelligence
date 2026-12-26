@@ -1,0 +1,100 @@
+table dim_date
+	lineageTag: 8c2cd265-6983-54bc-9f5e-46a3f0f4da6c
+	dataCategory: Time
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: a222305e-3cfd-5ec7-8679-5d5cb66e02c1
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column full_date
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: d9693000-8233-56f8-ae48-5b032ee93b16
+		summarizeBy: none
+		sourceColumn: full_date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: b33949f9-d46f-50ab-86c6-ff3e550f4486
+		summarizeBy: none
+		sourceColumn: year
+
+	column quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 98eae7eb-a7c0-5c25-b778-10363902606b
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column month
+		dataType: int64
+		formatString: 0
+		lineageTag: f5c5338f-95ae-5539-95dd-0658af997c4c
+		summarizeBy: none
+		sourceColumn: month
+
+	column month_name
+		dataType: string
+		sortByColumn: month
+		lineageTag: a1701c8f-017b-55da-b56d-6214b38fc042
+		summarizeBy: none
+		sourceColumn: month_name
+
+	column year_month
+		dataType: string
+		lineageTag: 1b118efd-ba9b-5642-a6a2-31699215d371
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column week_of_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 46336fa0-c0df-5ca8-9e68-a96f57f639ef
+		summarizeBy: none
+		sourceColumn: week_of_year
+
+	column day_of_month
+		dataType: int64
+		formatString: 0
+		lineageTag: 4558c9ef-1685-534e-a53d-b4d57b0be092
+		summarizeBy: none
+		sourceColumn: day_of_month
+
+	column day_of_week_iso
+		dataType: int64
+		formatString: 0
+		lineageTag: 43c246da-f3db-549c-bf56-9e89b0cc7e99
+		summarizeBy: none
+		sourceColumn: day_of_week_iso
+
+	column day_name
+		dataType: string
+		sortByColumn: day_of_week_iso
+		lineageTag: 0b159dfd-4cd3-5864-9972-69adccec0835
+		summarizeBy: none
+		sourceColumn: day_name
+
+	column is_weekend
+		dataType: boolean
+		lineageTag: df08d920-abe5-541b-93b5-f2496cefb865
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+	column is_core_window
+		dataType: boolean
+		lineageTag: 9d65c219-bd0f-5079-97ec-df843d1b232d
+		summarizeBy: none
+		sourceColumn: is_core_window
+
+	partition 'dim_date' = m
+		mode: import
+		source =
+			let
+				Source = PostgreSQL.Database(PgServer, PgDatabase),
+				Tbl = Source{[Schema="warehouse",Item="dim_date"]}[Data]
+			in
+				Tbl

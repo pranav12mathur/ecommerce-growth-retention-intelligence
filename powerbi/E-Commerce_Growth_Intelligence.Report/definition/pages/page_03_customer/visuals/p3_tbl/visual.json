@@ -1,0 +1,126 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "p3_tbl",
+  "position": {
+    "x": 20,
+    "y": 506,
+    "z": 0,
+    "height": 192,
+    "width": 820,
+    "tabOrder": 4
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "vw_customer_metrics"
+                    }
+                  },
+                  "Property": "customer_type_delivered"
+                }
+              },
+              "queryRef": "vw_customer_metrics.customer_type_delivered"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "vw_customer_metrics"
+                    }
+                  },
+                  "Property": "has_sub_24h_repeat"
+                }
+              },
+              "queryRef": "vw_customer_metrics.has_sub_24h_repeat"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "vw_customer_metrics"
+                    }
+                  },
+                  "Property": "is_true_multiday_repeat"
+                }
+              },
+              "queryRef": "vw_customer_metrics.is_true_multiday_repeat"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Sub-24h Only Repeat Customers"
+                }
+              },
+              "queryRef": "_Measures.Sub-24h Only Repeat Customers",
+              "nativeQueryRef": "Sub-24h Only Repeat Customers"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Multi-Day Repeat Customers"
+                }
+              },
+              "queryRef": "_Measures.Multi-Day Repeat Customers",
+              "nativeQueryRef": "Multi-Day Repeat Customers"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Revenue per Unique Customer"
+                }
+              },
+              "queryRef": "_Measures.Revenue per Unique Customer",
+              "nativeQueryRef": "Revenue per Unique Customer"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Repeat Sensitivity Breakdown (Same-Day vs >=24h Multi-Day)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

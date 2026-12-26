@@ -1,0 +1,600 @@
+table _Measures
+	lineageTag: a7728b01-8642-5ca4-8a89-81f3deb43de0
+
+	/// Count of all orders across all statuses
+	measure 'Total Orders' =
+			DISTINCTCOUNT(fact_orders[order_id])
+		formatString: #,##0
+		displayFolder: 01 Executive
+		lineageTag: abef1b5a-05e2-5b2f-b56c-6de19903a715
+
+	/// Count of delivered orders
+	measure 'Delivered Orders' =
+			CALCULATE(
+			    DISTINCTCOUNT(fact_orders[order_id]),
+			    fact_orders[order_status] = "delivered"
+			)
+		formatString: #,##0
+		displayFolder: 01 Executive
+		lineageTag: 3fbf26dd-d30e-58b9-ad79-652c56fba6cb
+
+	/// Distinct customer_unique_id with delivered orders (never customer_id!)
+	measure 'Unique Customers' =
+			CALCULATE(
+			    DISTINCTCOUNT(dim_customer[customer_unique_id]),
+			    CROSSFILTER(fact_orders[customer_id], dim_customer[customer_id], Both),
+			    fact_orders[order_status] = "delivered"
+			)
+		formatString: #,##0
+		displayFolder: 01 Executive
+		lineageTag: a5117619-4323-5a0a-9008-280aa65c9adc
+
+	/// Item price excluding freight (delivered orders; NOT profit). Exact core value: R$13,181,027.13
+	measure 'Merchandise Revenue' =
+			CALCULATE(
+			    SUM(fact_order_items[price]),
+			    fact_orders[order_status] = "delivered"
+			)
+		formatString: "R$" #,##0;-"R$" #,##0;"R$" 0
+		displayFolder: 01 Executive
+		lineageTag: f356bb09-3c99-5edc-90c6-31d32419fff2
+
+	/// Shipping fees billed to customers (delivered orders). Exact core value: R$2,192,092.88
+	measure 'Freight Revenue' =
+			CALCULATE(
+			    SUM(fact_order_items[freight_value]),
+			    fact_orders[order_status] = "delivered"
+			)
+		formatString: "R$" #,##0;-"R$" #,##0;"R$" 0
+		displayFolder: 01 Executive
+		lineageTag: b6a3fffd-0b26-5887-bc62-add3ffa0a7f9
+
+	/// Gross Merchandise Value = Merchandise Revenue + Freight. Exact core value: R$15,373,120.01
+	measure 'GMV' =
+			[Merchandise Revenue] + [Freight Revenue]
+		formatString: "R$" #,##0;-"R$" #,##0;"R$" 0
+		displayFolder: 01 Executive
+		lineageTag: 6272a954-9dd5-5cc8-8905-440f226696bc
+
+	/// Recorded payments for delivered orders (NOT profit)
+	measure 'Payment Value' =
+			CALCULATE(
+			    SUM(fact_payments[payment_value]),
+			    fact_orders[order_status] = "delivered"
+			)
+		formatString: "R$" #,##0.00;-"R$" #,##0.00;"R$" 0.00
+		displayFolder: 01 Executive
+		lineageTag: 29f9cd72-0b9c-5eeb-adeb-2295d3fadf88
+
+	/// Merchandise Revenue divided by Delivered Orders
+	measure 'Merchandise AOV' =
+			DIVIDE([Merchandise Revenue], [Delivered Orders])
+		formatString: "R$" #,##0.00
+		displayFolder: 01 Executive
+		lineageTag: 02f89a37-808a-5e5a-8e19-cbf86af4a27a
+
+	/// GMV divided by Delivered Orders
+	measure 'GMV AOV' =
+			DIVIDE([GMV], [Delivered Orders])
+		formatString: "R$" #,##0.00
+		displayFolder: 01 Executive
+		lineageTag: 30ce65f5-8709-5f8f-95cc-b9761cfe42bf
+
+	/// Total delivered line items
+	measure 'Items Sold' =
+			CALCULATE(
+			    COUNTROWS(fact_order_items),
+			    fact_orders[order_status] = "delivered"
+			)
+		formatString: #,##0
+		displayFolder: 01 Executive
+		lineageTag: efa030cb-d273-51e2-865f-de4837383a50
+
+	/// Unique customer_unique_id with >=2 delivered orders (all history table)
+	measure 'Repeat Customers' =
+			CALCULATE(
+			    COUNTROWS(vw_customer_metrics),
+			    vw_customer_metrics[delivered_orders] >= 2
+			)
+		formatString: #,##0
+		displayFolder: 01 Executive
+		lineageTag: ef6c1b15-1eb5-5c26-9428-a4e025ae82c8
+
+	/// Raw repeat rate (all delivered history; see Multi-Day >=24h for sensitivity)
+	measure 'Repeat Customer Rate' =
+			DIVIDE(
+			    [Repeat Customers],
+			    CALCULATE(COUNTROWS(vw_customer_metrics), vw_customer_metrics[delivered_orders] > 0)
+			)
+		formatString: 0.00%
+		displayFolder: 01 Executive
+		lineageTag: db990b4d-fad8-5ac9-9720-26ec9ea565cb
+
+	/// Late valid delivered orders / all valid delivered orders
+	measure 'Late Delivery Rate' =
+			DIVIDE([Late Orders], [Evaluated Delivered Orders])
+		formatString: 0.00%
+		displayFolder: 01 Executive
+		lineageTag: ea31f17b-f7a4-5e51-9e56-6df89a22ccde
+
+	/// Mean 1-5 star rating across delivered order reviews
+	measure 'Average Review Score' =
+			CALCULATE(
+			    AVERAGE(fact_reviews[review_score]),
+			    fact_orders[order_status] = "delivered"
+			)
+		formatString: 0.00
+		displayFolder: 01 Executive
+		lineageTag: 928c48f8-a20b-5d7b-a3f3-d1ef551fe435
+
+	/// Share of delivered-order reviews rated 1-2 stars
+	measure 'Low Review Rate' =
+			DIVIDE(
+			    CALCULATE(COUNTROWS(fact_reviews), fact_orders[order_status] = "delivered", fact_reviews[review_score] <= 2),
+			    CALCULATE(COUNTROWS(fact_reviews), fact_orders[order_status] = "delivered")
+			)
+		formatString: 0.00%
+		displayFolder: 01 Executive
+		lineageTag: dbc30bb8-07bd-577d-9dfc-e54b6de40450
+
+	/// Prior calendar month Merchandise Revenue
+	measure 'Previous Month Revenue' =
+			CALCULATE(
+			    [Merchandise Revenue],
+			    PREVIOUSMONTH(dim_date[full_date])
+			)
+		formatString: "R$" #,##0.00
+		displayFolder: 02 Revenue & Growth
+		lineageTag: e9d08814-f85a-5ddd-b0dc-b8e0fcf2612d
+
+	/// Guards against incomplete edge months (e.g., Dec 2016 had R$10.90)
+	measure 'MoM Revenue Growth %' =
+			VAR CurrentRev = [Merchandise Revenue]
+			VAR PrevRev = [Previous Month Revenue]
+			RETURN
+			IF(
+			    NOT ISBLANK(PrevRev) && PrevRev > 1000,
+			    DIVIDE(CurrentRev - PrevRev, PrevRev)
+			)
+		formatString: 0.00%
+		displayFolder: 02 Revenue & Growth
+		lineageTag: a9eb777d-3581-50a0-8daf-f6944ace4060
+
+	/// Merchandise Revenue from same period one year prior
+	measure 'Previous Year Revenue' =
+			CALCULATE(
+			    [Merchandise Revenue],
+			    SAMEPERIODLASTYEAR(dim_date[full_date])
+			)
+		formatString: "R$" #,##0.00
+		displayFolder: 02 Revenue & Growth
+		lineageTag: 856fd52f-c30d-5108-af24-5b6122ed14f7
+
+	/// Guards against ALL incomplete 2016 prior-year months (incl. Oct 2016); only compares 2017+
+	measure 'YoY Revenue Growth %' =
+			VAR PrevYr = [Previous Year Revenue]
+			VAR PrevStart = CALCULATE(MIN(dim_date[full_date]), SAMEPERIODLASTYEAR(dim_date[full_date]))
+			RETURN
+			IF(
+			    NOT ISBLANK(PrevYr) && PrevStart >= DATE(2017, 1, 1),
+			    DIVIDE([Merchandise Revenue] - PrevYr, PrevYr)
+			)
+		formatString: 0.00%
+		displayFolder: 02 Revenue & Growth
+		lineageTag: 02b3b071-285b-5a7a-ace5-0ee4ef504870
+
+	/// Cumulative Merchandise Revenue across selected period
+	measure 'Running Revenue' =
+			CALCULATE(
+			    [Merchandise Revenue],
+			    FILTER(
+			        ALLSELECTED(dim_date[full_date]),
+			        dim_date[full_date] <= MAX(dim_date[full_date])
+			    )
+			)
+		formatString: "R$" #,##0.00
+		displayFolder: 02 Revenue & Growth
+		lineageTag: 774629b6-fa9f-5c34-943e-b34f3004c938
+
+	/// Share of selected-period Merchandise Revenue
+	measure 'Revenue Share %' =
+			DIVIDE(
+			    [Merchandise Revenue],
+			    CALCULATE([Merchandise Revenue], ALLSELECTED(dim_date))
+			)
+		formatString: 0.00%
+		displayFolder: 02 Revenue & Growth
+		lineageTag: 5da6d1e1-252c-505f-8fbd-02c5125b0cf9
+
+	/// All delivered unique customer_unique_id across full history (target: 93,358)
+	measure 'Unique Customers (All History)' =
+			CALCULATE(
+			    COUNTROWS(vw_customer_metrics),
+			    vw_customer_metrics[delivered_orders] > 0
+			)
+		formatString: #,##0
+		displayFolder: 03 Customer & Retention
+		lineageTag: 0bf5d4d2-b2fd-52dd-b1ae-070c9ad5a7cf
+
+	/// Unique delivered customers with exactly 1 order
+	measure 'One-Time Customers' =
+			CALCULATE(
+			    COUNTROWS(vw_customer_metrics),
+			    vw_customer_metrics[delivered_orders] = 1
+			)
+		formatString: #,##0
+		displayFolder: 03 Customer & Retention
+		lineageTag: ce00e85b-0dad-557a-8db7-d72c5b5ae739
+
+	/// Unique buyers with >=2 delivered orders separated by >=24 hours
+	measure 'Multi-Day Repeat Customers' =
+			CALCULATE(
+			    COUNTROWS(vw_customer_metrics),
+			    vw_customer_metrics[is_true_multiday_repeat] = TRUE()
+			)
+		formatString: #,##0
+		displayFolder: 03 Customer & Retention
+		lineageTag: de626078-b126-5991-98d7-9308949b7637
+
+	/// 24h sensitivity repeat rate (NOT verified session tracking)
+	measure 'Multi-Day Repeat Customer Rate' =
+			DIVIDE(
+			    [Multi-Day Repeat Customers],
+			    CALCULATE(COUNTROWS(vw_customer_metrics), vw_customer_metrics[delivered_orders] > 0)
+			)
+		formatString: 0.00%
+		displayFolder: 03 Customer & Retention
+		lineageTag: 862ef716-c7c6-5714-b77c-e3cbb5db51ef
+
+	/// Buyers whose repeat orders all occurred within 24 hours
+	measure 'Sub-24h Only Repeat Customers' =
+			CALCULATE(
+			    COUNTROWS(vw_customer_metrics),
+			    vw_customer_metrics[has_sub_24h_repeat] = TRUE(),
+			    vw_customer_metrics[is_true_multiday_repeat] = FALSE()
+			)
+		formatString: #,##0
+		displayFolder: 03 Customer & Retention
+		lineageTag: d2e47b28-af87-55ef-962d-ec1a1be44082
+
+	/// Historical spend per buyer (NOT predictive CLV!)
+	measure 'Revenue per Unique Customer' =
+			DIVIDE([Merchandise Revenue], [Unique Customers])
+		formatString: "R$" #,##0.00
+		displayFolder: 03 Customer & Retention
+		lineageTag: 02c36bef-90f2-57dd-8ee0-232a9f7a15aa
+
+	/// Average delivered orders per unique customer
+	measure 'Customer Frequency' =
+			DIVIDE([Delivered Orders], [Unique Customers])
+		formatString: 0.00
+		displayFolder: 03 Customer & Retention
+		lineageTag: 2dd93ae0-5093-5cfd-a667-4185c7b4cb42
+
+	/// Active cohort customers / cohort size; returns BLANK on multi-month totals to avoid summing denominators
+	measure 'Cohort Retention %' =
+			IF(
+			    HASONEVALUE(vw_customer_retention[month_number]),
+			    DIVIDE(
+			        SUM(vw_customer_retention[active_customers]),
+			        SUM(vw_customer_retention[cohort_size])
+			    )
+			)
+		formatString: 0.00%
+		displayFolder: 03 Customer & Retention
+		lineageTag: 1e8c4a37-f0ec-5650-9ce9-e16d1a1d8514
+
+	/// Delivered orders with valid non-negative timelines
+	measure 'Evaluated Delivered Orders' =
+			CALCULATE(
+			    DISTINCTCOUNT(fact_orders[order_id]),
+			    fact_orders[order_status] = "delivered",
+			    NOT ISBLANK(fact_orders[order_delivered_customer_date]),
+			    fact_orders[is_delivered_before_carrier] = FALSE()
+			)
+		formatString: #,##0
+		displayFolder: 04 Delivery & Satisfaction
+		lineageTag: 11f6e369-f20f-57c9-98f6-bdda8130703d
+
+	/// Valid delivered orders arriving on/before estimated date
+	measure 'On-Time Orders' =
+			CALCULATE(
+			    [Evaluated Delivered Orders],
+			    fact_orders[delivery_status] = "On Time"
+			)
+		formatString: #,##0
+		displayFolder: 04 Delivery & Satisfaction
+		lineageTag: e2a6342c-e014-5302-a8d8-4c1ebc0372c1
+
+	/// Valid delivered orders arriving after estimated date
+	measure 'Late Orders' =
+			CALCULATE(
+			    [Evaluated Delivered Orders],
+			    fact_orders[delivery_status] = "Late"
+			)
+		formatString: #,##0
+		displayFolder: 04 Delivery & Satisfaction
+		lineageTag: c02d66e1-e93e-5f86-8fb6-5840baad3958
+
+	/// On-time orders / evaluated delivered orders
+	measure 'On-Time Rate' =
+			DIVIDE([On-Time Orders], [Evaluated Delivered Orders])
+		formatString: 0.00%
+		displayFolder: 04 Delivery & Satisfaction
+		lineageTag: 591b001f-78a8-5675-a7f2-b9a79f3e62e1
+
+	/// Mean actual calendar days from purchase to delivery
+	measure 'Average Delivery Days' =
+			CALCULATE(
+			    AVERAGE(fact_orders[actual_delivery_days]),
+			    fact_orders[order_status] = "delivered",
+			    NOT ISBLANK(fact_orders[order_delivered_customer_date]),
+			    fact_orders[is_delivered_before_carrier] = FALSE()
+			)
+		formatString: 0.00
+		displayFolder: 04 Delivery & Satisfaction
+		lineageTag: 3b1f8c84-e2fe-58fb-bbc9-e4173c447d39
+
+	/// Actual date minus estimated date (negative = early)
+	measure 'Average Delay Days' =
+			CALCULATE(
+			    AVERAGE(fact_orders[delivery_delay_days]),
+			    fact_orders[order_status] = "delivered",
+			    NOT ISBLANK(fact_orders[order_delivered_customer_date]),
+			    fact_orders[is_delivered_before_carrier] = FALSE()
+			)
+		formatString: 0.00
+		displayFolder: 04 Delivery & Satisfaction
+		lineageTag: 7561e274-cef2-5883-a97e-0ffd5a6b11fc
+
+	/// Mean review score on Late orders (all reviews; observational)
+	measure 'Late Review Score' =
+			CALCULATE(
+			    AVERAGE(fact_reviews[review_score]),
+			    fact_orders[delivery_status] = "Late"
+			)
+		formatString: 0.00
+		displayFolder: 04 Delivery & Satisfaction
+		lineageTag: 523af6c1-0563-5a2f-bb09-01a4d584e1f8
+
+	/// Mean review score on On-Time orders
+	measure 'On-Time Review Score' =
+			CALCULATE(
+			    AVERAGE(fact_reviews[review_score]),
+			    fact_orders[delivery_status] = "On Time"
+			)
+		formatString: 0.00
+		displayFolder: 04 Delivery & Satisfaction
+		lineageTag: 5880e47f-a2c2-531e-8110-5d14ec7739f6
+
+	/// Difference: Late minus On-Time avg review score (associational)
+	measure 'Review Score Gap' =
+			[Late Review Score] - [On-Time Review Score]
+		formatString: +0.00;-0.00;0.00
+		displayFolder: 04 Delivery & Satisfaction
+		lineageTag: f126b3c6-bfeb-5983-bf49-5de211504014
+
+	/// 1-2 star share among Late orders (note: 83.6% pre-delivery surveys)
+	measure 'Low Review Rate - Late' =
+			DIVIDE(
+			    CALCULATE(COUNTROWS(fact_reviews), fact_orders[delivery_status] = "Late", fact_reviews[review_score] <= 2),
+			    CALCULATE(COUNTROWS(fact_reviews), fact_orders[delivery_status] = "Late")
+			)
+		formatString: 0.00%
+		displayFolder: 04 Delivery & Satisfaction
+		lineageTag: 44a7586e-d682-52be-9ad0-e4c9f832bba9
+
+	/// 1-2 star share among On-Time orders
+	measure 'Low Review Rate - On-Time' =
+			DIVIDE(
+			    CALCULATE(COUNTROWS(fact_reviews), fact_orders[delivery_status] = "On Time", fact_reviews[review_score] <= 2),
+			    CALCULATE(COUNTROWS(fact_reviews), fact_orders[delivery_status] = "On Time")
+			)
+		formatString: 0.00%
+		displayFolder: 04 Delivery & Satisfaction
+		lineageTag: b7f89348-309d-56c9-9718-153030954d2a
+
+	/// Sensitivity check excluding pre-delivery reviews
+	measure 'Post-Delivery Late Review Score' =
+			CALCULATE(
+			    AVERAGE(fact_reviews[review_score]),
+			    fact_orders[delivery_status] = "Late",
+			    fact_reviews[is_review_before_delivery] = FALSE()
+			)
+		formatString: 0.00
+		displayFolder: 04 Delivery & Satisfaction
+		lineageTag: b329036e-8b5d-583f-9c52-d73cc0ce5197
+
+	/// Share of reviews created prior to actual delivery
+	measure 'Pre-Delivery Survey Share' =
+			DIVIDE(
+			    CALCULATE(COUNTROWS(fact_reviews), fact_orders[order_status] = "delivered", fact_reviews[is_review_before_delivery] = TRUE()),
+			    CALCULATE(COUNTROWS(fact_reviews), fact_orders[order_status] = "delivered")
+			)
+		formatString: 0.00%
+		displayFolder: 04 Delivery & Satisfaction
+		lineageTag: 4fa54c4c-9fd6-56fb-9a9c-14b03f6ebe9a
+
+	/// Distinct sellers with >=1 delivered item
+	measure 'Active Sellers' =
+			CALCULATE(
+			    DISTINCTCOUNT(fact_order_items[seller_id]),
+			    fact_orders[order_status] = "delivered"
+			)
+		formatString: #,##0
+		displayFolder: 05 Seller & Category
+		lineageTag: e1a50d6f-5b26-50e5-b4e8-d800fb5e1461
+
+	/// Mean Merchandise Revenue per active seller
+	measure 'Revenue per Active Seller' =
+			DIVIDE([Merchandise Revenue], [Active Sellers])
+		formatString: "R$" #,##0.00
+		displayFolder: 05 Seller & Category
+		lineageTag: c09e0dc9-29a4-5617-bbc8-f035f79c2f7d
+
+	/// Dense rank of seller by Merchandise Revenue
+	measure 'Seller Revenue Rank' =
+			IF(
+			    HASONEVALUE(dim_seller[seller_id]),
+			    RANKX(ALLSELECTED(dim_seller[seller_id]), [Merchandise Revenue], , DESC, Dense)
+			)
+		formatString: #,##0
+		displayFolder: 05 Seller & Category
+		lineageTag: 59a60f21-f0a9-58c2-9084-fd48ec371cd5
+
+	/// Seller share of selected Merchandise Revenue
+	measure 'Seller Revenue Share %' =
+			DIVIDE(
+			    [Merchandise Revenue],
+			    CALCULATE([Merchandise Revenue], ALLSELECTED(dim_seller))
+			)
+		formatString: 0.00%
+		displayFolder: 05 Seller & Category
+		lineageTag: abc0f9f7-a133-5860-8e24-c42a5a446f57
+
+	/// Category share of selected Merchandise Revenue
+	measure 'Category Revenue Share %' =
+			DIVIDE(
+			    [Merchandise Revenue],
+			    CALCULATE([Merchandise Revenue], ALLSELECTED(dim_product[product_category_display]))
+			)
+		formatString: 0.00%
+		displayFolder: 05 Seller & Category
+		lineageTag: 8fe9e301-e2ed-5b22-bdb1-d8001e63b590
+
+	/// Share of revenue generated by the top 5% of sellers
+	measure 'Top 5% Seller Concentration' =
+			VAR AllSellers = ALLSELECTED(dim_seller[seller_id])
+			VAR TopNCount = CEILING(COUNTROWS(AllSellers) * 0.05, 1)
+			VAR TopSellers = TOPN(TopNCount, AllSellers, [Merchandise Revenue], DESC)
+			RETURN
+			DIVIDE(
+			    CALCULATE([Merchandise Revenue], KEEPFILTERS(TopSellers)),
+			    CALCULATE([Merchandise Revenue], AllSellers)
+			)
+		formatString: 0.00%
+		displayFolder: 05 Seller & Category
+		lineageTag: 98db6f2d-0e51-5baa-ad13-eaf022d5ccf9
+
+	/// Must equal R$ 0.00
+	measure 'GMV Check Diff' =
+			[GMV] - ([Merchandise Revenue] + [Freight Revenue])
+		formatString: "R$" #,##0.00
+		displayFolder: 06 Validation
+		lineageTag: e5d2bd0a-fb7c-54c2-b9c8-2d56652a52a5
+
+	/// SQL target = 96,211; diff must be 0
+	measure 'Core Delivered Orders Check' =
+			CALCULATE([Delivered Orders], REMOVEFILTERS(dim_date), dim_date[is_core_window] = TRUE()) - 96211
+		formatString: #,##0
+		displayFolder: 06 Validation
+		lineageTag: 6a0a8c74-6907-5459-8c7d-8a2a3209480f
+
+	/// SQL target = R$ 13,181,027.13; diff must be 0.00
+	measure 'Core Revenue Check' =
+			ROUND(CALCULATE([Merchandise Revenue], REMOVEFILTERS(dim_date), dim_date[is_core_window] = TRUE()) - 13181027.13, 2)
+		formatString: "R$" #,##0.00
+		displayFolder: 06 Validation
+		lineageTag: 0b56d4a7-0847-566e-809a-346508ce1f5c
+
+	/// SQL target = 93,358; diff must be 0
+	measure 'All-History Customer Check' =
+			CALCULATE(COUNTROWS(vw_customer_metrics), vw_customer_metrics[delivered_orders] > 0) - 93358
+		formatString: #,##0
+		displayFolder: 06 Validation
+		lineageTag: 392188b7-4680-5d52-ae3b-7310dfbc47cb
+
+	/// Live DAX audit card vs SQL 96,211
+	measure 'Audit Delivered Orders (Core)' =
+			VAR a = CALCULATE([Delivered Orders], REMOVEFILTERS(dim_date), dim_date[is_core_window] = TRUE())
+			RETURN FORMAT(a, "#,##0") & " | Exp: 96,211 | " & IF(a = 96211, "PASS", "FAIL")
+		formatString: @
+		displayFolder: 06 Validation
+		lineageTag: 8563f76e-4e33-5f9e-befc-32d55a37b101
+
+	/// Live DAX audit card vs SQL R$ 13,181,027.13
+	measure 'Audit Merch Revenue (Core)' =
+			VAR a = ROUND(CALCULATE([Merchandise Revenue], REMOVEFILTERS(dim_date), dim_date[is_core_window] = TRUE()), 2)
+			RETURN "R$ " & FORMAT(a, "#,##0.00") & " | " & IF(ABS(a - 13181027.13) <= 0.01, "PASS", "FAIL")
+		formatString: @
+		displayFolder: 06 Validation
+		lineageTag: bddd6714-3c2a-57bc-a90a-25170f8f95b3
+
+	/// Live DAX audit card vs SQL R$ 2,192,092.88
+	measure 'Audit Freight Revenue (Core)' =
+			VAR a = ROUND(CALCULATE([Freight Revenue], REMOVEFILTERS(dim_date), dim_date[is_core_window] = TRUE()), 2)
+			RETURN "R$ " & FORMAT(a, "#,##0.00") & " | " & IF(ABS(a - 2192092.88) <= 0.01, "PASS", "FAIL")
+		formatString: @
+		displayFolder: 06 Validation
+		lineageTag: 87409db0-a83e-54fd-b60f-35e95437f7b9
+
+	/// Live DAX audit card vs SQL R$ 15,373,120.01
+	measure 'Audit GMV (Core)' =
+			VAR a = ROUND(CALCULATE([GMV], REMOVEFILTERS(dim_date), dim_date[is_core_window] = TRUE()), 2)
+			RETURN "R$ " & FORMAT(a, "#,##0.00") & " | " & IF(ABS(a - 15373120.01) <= 0.01, "PASS", "FAIL")
+		formatString: @
+		displayFolder: 06 Validation
+		lineageTag: 3e9117ed-4256-58cb-af85-63a3f4c5689a
+
+	/// Live DAX audit card vs SQL 93,104
+	measure 'Audit Unique Customers (Core)' =
+			VAR a = CALCULATE([Unique Customers], REMOVEFILTERS(dim_date), dim_date[is_core_window] = TRUE())
+			RETURN FORMAT(a, "#,##0") & " | Exp: 93,104 | " & IF(a = 93104, "PASS", "FAIL")
+		formatString: @
+		displayFolder: 06 Validation
+		lineageTag: 41587786-da84-5361-8ec5-127ad9f7922e
+
+	/// Live DAX audit card vs SQL 93,358
+	measure 'Audit Unique Customers (All Hist.)' =
+			VAR a = [Unique Customers (All History)]
+			RETURN FORMAT(a, "#,##0") & " | Exp: 93,358 | " & IF(a = 93358, "PASS", "FAIL")
+		formatString: @
+		displayFolder: 06 Validation
+		lineageTag: ed2a83b4-db8f-5a6f-9251-4dbb707c74fb
+
+	/// Live DAX audit card vs SQL 2,801
+	measure 'Audit Repeat Buyers (All Hist.)' =
+			VAR a = [Repeat Customers]
+			RETURN FORMAT(a, "#,##0") & " | Exp: 2,801 | " & IF(a = 2801, "PASS", "FAIL")
+		formatString: @
+		displayFolder: 06 Validation
+		lineageTag: de91f85d-aeaa-58df-b13e-98450777a49b
+
+	/// Live DAX audit card vs SQL 3.00%
+	measure 'Audit Repeat Rate (All Hist.)' =
+			VAR a = [Repeat Customer Rate]
+			RETURN FORMAT(a, "0.00%") & " | Exp: 3.00% | " & IF(ABS(a - 0.03) <= 0.0005, "PASS", "FAIL")
+		formatString: @
+		displayFolder: 06 Validation
+		lineageTag: 921f6fb4-3b36-52a9-b50d-ef68374c748c
+
+	/// Live DAX audit card vs SQL 6.79%
+	measure 'Audit Late Delivery Rate (Core)' =
+			VAR a = CALCULATE([Late Delivery Rate], REMOVEFILTERS(dim_date), dim_date[is_core_window] = TRUE())
+			RETURN FORMAT(a, "0.00%") & " | Exp: 6.79% | " & IF(ABS(a - 0.0679) <= 0.0005, "PASS", "FAIL")
+		formatString: @
+		displayFolder: 06 Validation
+		lineageTag: 55e77208-e58f-50a5-938b-cf063cd9b0e9
+
+	/// Live DAX audit card vs SQL 4.16
+	measure 'Audit Avg Review Score (Core)' =
+			VAR a = CALCULATE([Average Review Score], REMOVEFILTERS(dim_date), dim_date[is_core_window] = TRUE())
+			RETURN FORMAT(a, "0.00") & " | Exp: 4.16 | " & IF(ABS(a - 4.16) <= 0.005, "PASS", "FAIL")
+		formatString: @
+		displayFolder: 06 Validation
+		lineageTag: 90cb929f-660c-5890-94aa-9bf60d44fa24
+
+	column Placeholder
+		dataType: int64
+		isHidden
+		lineageTag: 73b13947-0f77-5bb2-b883-680f0e9275e9
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	partition _Measures = m
+		mode: import
+		source =
+			let
+				Source = #table(type table [Placeholder = Int64.Type], {})
+			in
+				Source

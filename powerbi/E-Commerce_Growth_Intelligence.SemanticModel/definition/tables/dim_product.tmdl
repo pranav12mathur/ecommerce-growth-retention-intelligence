@@ -1,0 +1,56 @@
+table dim_product
+	lineageTag: 1b2180d2-4cae-5a92-bcd4-ed70af24aaad
+
+	column product_id
+		dataType: string
+		isHidden
+		lineageTag: e912cabb-c790-56fe-88a0-9ef141edf4e2
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column product_category_name
+		dataType: string
+		lineageTag: 4e72492c-b838-5dd9-a9b2-078186914dac
+		summarizeBy: none
+		sourceColumn: product_category_name
+
+	column product_category_name_english
+		dataType: string
+		lineageTag: 5f06b7c2-563a-51f7-8825-8ed427784abc
+		summarizeBy: none
+		sourceColumn: product_category_name_english
+
+	column product_category_display
+		dataType: string
+		lineageTag: d4d1ec67-30af-5691-92ab-b0b5e6a7c235
+		summarizeBy: none
+		sourceColumn: product_category_display
+
+	column product_weight_g
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 8bbdd3a6-d684-58fa-8b97-624afc32b353
+		summarizeBy: none
+		sourceColumn: product_weight_g
+
+	column is_category_missing
+		dataType: boolean
+		lineageTag: 2e06959f-ec87-5dab-be2b-c5a634f3195b
+		summarizeBy: none
+		sourceColumn: is_category_missing
+
+	column is_category_untranslated
+		dataType: boolean
+		lineageTag: 99a4a409-995a-52d1-a90b-381099448329
+		summarizeBy: none
+		sourceColumn: is_category_untranslated
+
+	partition 'dim_product' = m
+		mode: import
+		source =
+			let
+				Source = PostgreSQL.Database(PgServer, PgDatabase),
+				Tbl = Source{[Schema="warehouse",Item="dim_product"]}[Data],
+				SelectedCols = Table.SelectColumns(Tbl, {"product_id", "product_category_name", "product_category_name_english", "product_category_display", "product_weight_g", "is_category_missing", "is_category_untranslated"})
+			in
+				SelectedCols

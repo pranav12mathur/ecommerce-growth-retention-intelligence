@@ -1,0 +1,12 @@
+metric,value
+Evaluated Core Delivered Orders,96184.0
+On-Time Orders,89653.0
+On-Time Rate (%),93.21
+Late Orders,6531.0
+Late Rate (%),6.79
+Avg Actual Delivery Time (days),12.54
+Median Actual Delivery Time (days),10.21
+Avg Estimated Delivery Window (days),23.65
+"Avg Delay (actual - estimated, days)",-11.81
+Total Reviews Evaluated (All),96068.0
+Pre-Delivery Reviews in Late Orders (%),83.62

@@ -1,0 +1,6 @@
+seller_tier,seller_count,delivered_orders,merchandise_revenue,revenue_share_pct,cum_revenue_share_pct
+Top 1%,30,21537,3427664.05,25.92,25.92
+Top 1%–5%,119,23241,3588220.65,27.14,53.06
+Top 5%–10%,148,14142,1857191.67,14.05,67.11
+Top 10%–20%,297,16106,2006583.27,15.18,82.29
+Bottom 80%,2376,22793,2341838.47,17.71,100.0

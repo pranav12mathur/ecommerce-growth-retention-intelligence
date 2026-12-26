@@ -1,0 +1,54 @@
+table dim_geography
+	lineageTag: c9028528-a7e5-50b6-9499-7008b180d675
+
+	column zip_code_prefix
+		dataType: string
+		dataCategory: PostalCode
+		lineageTag: 0c9577be-51d4-532f-a0a8-045f8d0ee2dd
+		summarizeBy: none
+		sourceColumn: zip_code_prefix
+
+	column city
+		dataType: string
+		dataCategory: City
+		lineageTag: 2cefbbd5-39b1-51be-a24e-9f59d4530a54
+		summarizeBy: none
+		sourceColumn: city
+
+	column state
+		dataType: string
+		dataCategory: StateOrProvince
+		lineageTag: ff4daf41-1c62-59b6-b68e-b1ea403da85c
+		summarizeBy: none
+		sourceColumn: state
+
+	column latitude
+		dataType: double
+		dataCategory: Latitude
+		lineageTag: f23fa42b-f19d-57e0-8704-dfe889dbfaec
+		summarizeBy: none
+		sourceColumn: latitude
+
+	column longitude
+		dataType: double
+		dataCategory: Longitude
+		lineageTag: a5fdb81b-57ee-5b11-929d-d9a5cbc47a8c
+		summarizeBy: none
+		sourceColumn: longitude
+
+	column sample_point_count
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 25f52bdd-01df-5e6b-8aef-270256fd58a5
+		summarizeBy: none
+		sourceColumn: sample_point_count
+
+	partition 'dim_geography' = m
+		mode: import
+		source =
+			let
+				Source = PostgreSQL.Database(PgServer, PgDatabase),
+				Tbl = Source{[Schema="warehouse",Item="dim_geography"]}[Data],
+				SelectedCols = Table.SelectColumns(Tbl, {"zip_code_prefix", "city", "state", "latitude", "longitude", "sample_point_count"})
+			in
+				SelectedCols

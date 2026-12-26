@@ -1,0 +1,16 @@
+{
+  "name": "OlistExecutiveNavy",
+  "dataColors": [
+    "#1B4F72",
+    "#2E86AB",
+    "#148F77",
+    "#D68910",
+    "#C0392B",
+    "#566573",
+    "#5DADE2",
+    "#1E8449"
+  ],
+  "background": "#F8FAFC",
+  "foreground": "#1E293B",
+  "tableAccent": "#1B4F72"
+}

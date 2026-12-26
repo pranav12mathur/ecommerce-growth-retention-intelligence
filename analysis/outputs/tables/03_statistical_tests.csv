@@ -1,0 +1,7 @@
+population,test,n_on_time,n_late,mean_on_time,mean_late,median_on_time,median_late,statistic,p_value,effect_size,ci_95,interpretation
+All Reviews (Unrestricted),Mann-Whitney U (two-sided),89662,6406,4.2911,2.2712,5.0,1.0,103947311.0,0.000e+00,r_rb=-0.6381,N/A,Statistically significant difference in score distributions (Late tends lower)
+All Reviews (Unrestricted),Two-Proportion z-test (1-2 star %),89662,6406,9.25,62.41,,,123.06,0.000e+00,diff=+53.16 pp,"[+51.96, +54.36] pp",Late orders have dramatically higher low-rating share (associational)
+All Reviews (Unrestricted),Spearman Rank Correlation (delay vs score),89662,6406,,,,,-0.1773,0.000e+00,rho=-0.1773,N/A,Significant negative monotonic association between delay days & review score
+Post-Delivery Reviews Only,Mann-Whitney U (two-sided),86722,1049,4.2917,3.776,5.0,4.0,35027708.5,1.777e-49,r_rb=-0.2299,N/A,Statistically significant difference in score distributions (Late tends lower)
+Post-Delivery Reviews Only,Two-Proportion z-test (1-2 star %),86722,1049,9.23,18.4,,,10.15,0.000e+00,diff=+9.17 pp,"[+6.82, +11.52] pp","Still significant, but heavily attenuated because 83.6% of late reviews were pre-delivery!"
+Post-Delivery Reviews Only,Spearman Rank Correlation (delay vs score),86722,1049,,,,,-0.0578,8.435e-66,rho=-0.0578,N/A,Weaker negative monotonic association once pre-delivery surveys are excluded

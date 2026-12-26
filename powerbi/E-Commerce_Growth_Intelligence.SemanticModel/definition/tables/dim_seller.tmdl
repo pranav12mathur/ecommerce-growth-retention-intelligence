@@ -1,0 +1,51 @@
+table dim_seller
+	lineageTag: 1ab2aa12-5c78-54b1-9b44-27402de27655
+
+	column seller_id
+		dataType: string
+		lineageTag: 553b01ca-e25b-5d86-a6b9-18a86fb0d953
+		summarizeBy: none
+		sourceColumn: seller_id
+
+	column seller_zip_code_prefix
+		dataType: string
+		dataCategory: PostalCode
+		lineageTag: 19c73cfe-0cce-593a-b4cc-b9d4f468385d
+		summarizeBy: none
+		sourceColumn: seller_zip_code_prefix
+
+	column seller_city
+		dataType: string
+		dataCategory: City
+		lineageTag: e9d8c97e-2105-565d-b5e2-f8cbc86fc0ec
+		summarizeBy: none
+		sourceColumn: seller_city
+
+	column seller_state
+		dataType: string
+		dataCategory: StateOrProvince
+		lineageTag: 2d6f07e4-91ca-5f3f-abe8-4aa5d2ff7800
+		summarizeBy: none
+		sourceColumn: seller_state
+
+	column is_seller_city_cleaned_or_suspect
+		dataType: boolean
+		lineageTag: 18774c70-887d-58c0-ab75-4038ba041c9a
+		summarizeBy: none
+		sourceColumn: is_seller_city_cleaned_or_suspect
+
+	column has_geo_match
+		dataType: boolean
+		lineageTag: a3bb14eb-ef7f-5e79-ab51-dfb0f792ff48
+		summarizeBy: none
+		sourceColumn: has_geo_match
+
+	partition 'dim_seller' = m
+		mode: import
+		source =
+			let
+				Source = PostgreSQL.Database(PgServer, PgDatabase),
+				Tbl = Source{[Schema="warehouse",Item="dim_seller"]}[Data],
+				SelectedCols = Table.SelectColumns(Tbl, {"seller_id", "seller_zip_code_prefix", "seller_city", "seller_state", "is_seller_city_cleaned_or_suspect", "has_geo_match"})
+			in
+				SelectedCols

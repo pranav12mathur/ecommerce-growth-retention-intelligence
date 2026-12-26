@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "p3_note",
+  "position": {
+    "x": 850,
+    "y": 506,
+    "z": 0,
+    "height": 192,
+    "width": 410,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "STATIC RETENTION CAVEATS (Does not update with slicers)\n• M1–M6 cohort retention stays below 0.75%.\n• 810 buyers only repeat within <24h (28.9% of raw repeat buyers).\n• Recent cohorts are right-censored.\n• Historical spend/buyer is NOT predictive CLV; inactivity is NOT verified churn.",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "9pt",
+                      "fontWeight": "normal",
+                      "color": "#7D6608"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

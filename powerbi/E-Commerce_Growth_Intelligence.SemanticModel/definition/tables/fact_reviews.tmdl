@@ -1,0 +1,64 @@
+table fact_reviews
+	lineageTag: 49fb207a-9622-5244-9a03-70cb9d66fa15
+
+	column review_id
+		dataType: string
+		isHidden
+		lineageTag: 585243fd-a8de-500c-9731-139d779838b0
+		summarizeBy: none
+		sourceColumn: review_id
+
+	column order_id
+		dataType: string
+		isHidden
+		lineageTag: 139c8fc7-ed92-5b1c-9dd8-08e6d606c20f
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column review_score
+		dataType: int64
+		formatString: 0
+		lineageTag: ff96fb40-dcf4-5878-8551-a38e5f2911ba
+		summarizeBy: none
+		sourceColumn: review_score
+
+	column review_creation_date
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: 07ce78ea-454b-5ebe-8275-ad8ca639e0a2
+		summarizeBy: none
+		sourceColumn: review_creation_date
+
+	column has_comment_message
+		dataType: boolean
+		lineageTag: 023521ff-53f8-5630-a8f9-7ec0d6936a96
+		summarizeBy: none
+		sourceColumn: has_comment_message
+
+	column is_shared_review_id
+		dataType: boolean
+		lineageTag: 450d6dc6-6c81-5706-9df5-c5dad78701a6
+		summarizeBy: none
+		sourceColumn: is_shared_review_id
+
+	column is_multi_review_order
+		dataType: boolean
+		lineageTag: 5d5bbe97-449b-5961-b05f-900ab847b6a1
+		summarizeBy: none
+		sourceColumn: is_multi_review_order
+
+	column is_review_before_delivery
+		dataType: boolean
+		lineageTag: 82d9b89e-0766-5f8e-bc56-1eb1d97e8d76
+		summarizeBy: none
+		sourceColumn: is_review_before_delivery
+
+	partition 'fact_reviews' = m
+		mode: import
+		source =
+			let
+				Source = PostgreSQL.Database(PgServer, PgDatabase),
+				Tbl = Source{[Schema="warehouse",Item="fact_reviews"]}[Data],
+				SelectedCols = Table.SelectColumns(Tbl, {"review_id", "order_id", "review_score", "review_creation_date", "has_comment_message", "is_shared_review_id", "is_multi_review_order", "is_review_before_delivery"})
+			in
+				SelectedCols

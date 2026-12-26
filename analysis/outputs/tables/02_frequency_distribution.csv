@@ -1,0 +1,6 @@
+freq_bucket,customers,merchandise_revenue,customer_share_pct,revenue_share_pct
+1 order,90557,12493089.36,97.0,94.49
+2 orders,2573,631274.9,2.76,4.77
+3 orders,181,65974.42,0.19,0.5
+4-5 orders,37,24563.27,0.04,0.19
+6+ orders,10,6596.16,0.01,0.05

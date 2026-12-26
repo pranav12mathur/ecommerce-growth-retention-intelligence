@@ -1,0 +1,63 @@
+table vw_customer_metrics
+	lineageTag: d8fb4741-66bb-5378-b85f-adaa41995522
+
+	column customer_unique_id
+		dataType: string
+		lineageTag: 4aaa5f1b-7bf7-5d30-b576-025e93315ebc
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+	column primary_customer_state
+		dataType: string
+		lineageTag: 379ba268-dc10-54ae-8bb0-bd669ccc4ec2
+		summarizeBy: none
+		sourceColumn: primary_customer_state
+
+	column delivered_orders
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 2cae8d05-0e57-5da5-aa97-07c444e73ae8
+		summarizeBy: none
+		sourceColumn: delivered_orders
+
+	column total_merchandise_spend
+		dataType: decimal
+		formatString: "R$" #,##0.00
+		lineageTag: d8046fa9-59f1-5c4b-9790-8a7a4fc1d572
+		summarizeBy: sum
+		sourceColumn: total_merchandise_spend
+
+	column customer_type_delivered
+		dataType: string
+		lineageTag: f86e5afa-d49c-54fd-843d-841dc0e0a967
+		summarizeBy: none
+		sourceColumn: customer_type_delivered
+
+	column has_sub_24h_repeat
+		dataType: boolean
+		lineageTag: 64f9c486-cd47-5315-a710-6b302e86fac0
+		summarizeBy: none
+		sourceColumn: has_sub_24h_repeat
+
+	column is_true_multiday_repeat
+		dataType: boolean
+		lineageTag: 34fe6e09-05e4-54da-ad3a-0472302bff93
+		summarizeBy: none
+		sourceColumn: is_true_multiday_repeat
+
+	column min_repeat_gap_hours
+		dataType: double
+		formatString: 0.00
+		lineageTag: d7093e29-642b-52bd-aa07-a70a93853672
+		summarizeBy: none
+		sourceColumn: min_repeat_gap_hours
+
+	partition 'vw_customer_metrics' = m
+		mode: import
+		source =
+			let
+				Source = PostgreSQL.Database(PgServer, PgDatabase),
+				Tbl = Source{[Schema="analytics",Item="vw_customer_metrics"]}[Data],
+				SelectedCols = Table.SelectColumns(Tbl, {"customer_unique_id", "primary_customer_state", "delivered_orders", "total_merchandise_spend", "customer_type_delivered", "has_sub_24h_repeat", "is_true_multiday_repeat", "min_repeat_gap_hours"})
+			in
+				SelectedCols

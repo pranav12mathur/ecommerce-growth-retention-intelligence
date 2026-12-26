@@ -1,0 +1,16 @@
+metric,value
+Core Window Start,2017-01
+Core Window End,2018-08
+Months Analyzed,20
+Delivered Orders,96211
+Unique Customers (customer_unique_id),93104
+Items Sold,109880
+"Merchandise Revenue (R$, price only)",13181027.13
+Freight Revenue (R$),2192092.88
+"Gross Merchandise Value (R$, price+freight)",15373120.01
+"Payment Value (R$, recorded payments)",15375875.44
+AOV - Merchandise (R$),137.0
+AOV - GMV (R$),159.79
+Peak Month (Revenue & Orders),2017-11
+Peak Month Merchandise Revenue (R$),987765.37
+Peak Month Delivered Orders,7289

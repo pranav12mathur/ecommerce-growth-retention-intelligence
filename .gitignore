@@ -1,0 +1,32 @@
+# Private environment & credentials
+.env
+*.env.local
+*.pem
+*.key
+
+# Raw & processed datasets (download locally from Kaggle)
+data/raw/*.csv
+data/processed/*.csv
+*.zip
+*.parquet
+
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Power BI local user state & binary cache (preserve .pbip, .pbir, .pbism, .tmdl, .json!)
+**/.pbi/
+**/localSettings.json
+**/cache.abf
+*.pbix.bak
+
+# Logs, temp & OS files
+*.log
+*.tmp
+~$*.xlsx
+.DS_Store
+Thumbs.db

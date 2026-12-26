@@ -1,0 +1,8 @@
+rfm_segment,customers,merchandise_revenue,avg_recency_days,avg_frequency,avg_monetary,customer_share_pct,revenue_share_pct
+One-Time High-Value Older,10934,3857968.85,367.7,1.0,352.84,11.71,29.18
+One-Time High-Value Recent,10727,3789738.32,113.3,1.0,353.29,11.49,28.66
+One-Time Recent (Core),34410,2447356.49,113.3,1.0,71.12,36.86,18.51
+One-Time Older / Dormant,34486,2398025.7,365.5,1.0,69.54,36.94,18.14
+High-Value Multi-Day Repeat,1263,465854.44,189.5,2.2,368.85,1.35,3.52
+Sub-24h Repeat (Possible Split),810,191634.4,293.8,2.04,236.59,0.87,1.45
+Standard Multi-Day Repeat,728,70919.91,197.8,2.05,97.42,0.78,0.54

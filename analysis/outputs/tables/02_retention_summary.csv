@@ -1,0 +1,11 @@
+metric,value
+Unique Delivered Customers (all history),93358
+One-Time Customers (1 order),90557
+One-Time Share (%),97.0
+Repeat Customers - Raw (>=2 delivered orders),2801
+Repeat Purchase Rate - Raw (%),3.0
+Multi-Day Repeat Customers (>=24h gap),1991
+Repeat Purchase Rate - Multi-Day >=24h (%),2.13
+Sub-24h-Only Repeat Customers,810
+Total Delivered Merchandise Revenue (R$),13221498.11
+RFM Fixed Observation Date,2018-09-01

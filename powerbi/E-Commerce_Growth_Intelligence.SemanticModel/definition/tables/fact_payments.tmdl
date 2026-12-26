@@ -1,0 +1,58 @@
+table fact_payments
+	lineageTag: 8aac5a89-d37e-5049-8b84-908db5123516
+
+	column order_id
+		dataType: string
+		isHidden
+		lineageTag: 1f2d603d-8dcb-578a-8119-36edd2f683e5
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column payment_sequential
+		dataType: int64
+		isHidden
+		lineageTag: eb239a21-0f12-5124-8443-71b97549f3cb
+		summarizeBy: none
+		sourceColumn: payment_sequential
+
+	column payment_type
+		dataType: string
+		lineageTag: 0f798328-a626-5522-aaa7-2cb48123e9ab
+		summarizeBy: none
+		sourceColumn: payment_type
+
+	column payment_installments
+		dataType: int64
+		formatString: #,##0
+		lineageTag: c67702c5-add4-521f-8597-c619d868774a
+		summarizeBy: none
+		sourceColumn: payment_installments
+
+	column payment_value
+		dataType: decimal
+		formatString: "R$" #,##0.00
+		lineageTag: ec8d0f42-2351-502d-854c-c7d728ced926
+		summarizeBy: sum
+		sourceColumn: payment_value
+
+	column is_payment_type_undefined
+		dataType: boolean
+		lineageTag: 46ad6603-78aa-5b65-b619-c8465c331d04
+		summarizeBy: none
+		sourceColumn: is_payment_type_undefined
+
+	column is_zero_payment_value
+		dataType: boolean
+		lineageTag: bee67b2f-4e09-5a04-ba67-b3edaa201eda
+		summarizeBy: none
+		sourceColumn: is_zero_payment_value
+
+	partition 'fact_payments' = m
+		mode: import
+		source =
+			let
+				Source = PostgreSQL.Database(PgServer, PgDatabase),
+				Tbl = Source{[Schema="warehouse",Item="fact_payments"]}[Data],
+				SelectedCols = Table.SelectColumns(Tbl, {"order_id", "payment_sequential", "payment_type", "payment_installments", "payment_value", "is_payment_type_undefined", "is_zero_payment_value"})
+			in
+				SelectedCols

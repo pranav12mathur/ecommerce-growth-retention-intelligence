@@ -1,0 +1,79 @@
+table fact_order_items
+	lineageTag: 1b3447fe-06fb-5958-8eeb-37e873674eb3
+
+	column order_id
+		dataType: string
+		isHidden
+		lineageTag: b2dc9188-0e39-59ec-8283-8b2eccc2a31c
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column order_item_id
+		dataType: int64
+		isHidden
+		lineageTag: bc51207f-3d7c-5545-b633-9391d2005f53
+		summarizeBy: none
+		sourceColumn: order_item_id
+
+	column product_id
+		dataType: string
+		isHidden
+		lineageTag: a624e244-e426-522e-956f-c63274917931
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column seller_id
+		dataType: string
+		isHidden
+		lineageTag: 7732bf72-d2c1-543d-844d-17feb9445e4c
+		summarizeBy: none
+		sourceColumn: seller_id
+
+	column shipping_limit_date
+		dataType: dateTime
+		formatString: yyyy-MM-dd HH:mm
+		lineageTag: ce349b95-acdc-54e9-b6e2-f3a05200feda
+		summarizeBy: none
+		sourceColumn: shipping_limit_date
+
+	column price
+		dataType: decimal
+		formatString: "R$" #,##0.00
+		lineageTag: 02925f52-eba2-5c30-8bc5-bd59394b0361
+		summarizeBy: sum
+		sourceColumn: price
+
+	column freight_value
+		dataType: decimal
+		formatString: "R$" #,##0.00
+		lineageTag: 14d331ad-d900-53cd-9ffc-9d8084642f79
+		summarizeBy: sum
+		sourceColumn: freight_value
+
+	column item_total_value
+		dataType: decimal
+		formatString: "R$" #,##0.00
+		lineageTag: 4003a267-5a54-5cbc-bd1e-1764df4939bb
+		summarizeBy: sum
+		sourceColumn: item_total_value
+
+	column is_shipping_limit_outlier
+		dataType: boolean
+		lineageTag: 83a3ce91-fe1a-5478-b279-d2e8128a5286
+		summarizeBy: none
+		sourceColumn: is_shipping_limit_outlier
+
+	column is_zero_freight
+		dataType: boolean
+		lineageTag: eb51141f-0bf2-5b3d-98e1-dba1bda0c2f4
+		summarizeBy: none
+		sourceColumn: is_zero_freight
+
+	partition 'fact_order_items' = m
+		mode: import
+		source =
+			let
+				Source = PostgreSQL.Database(PgServer, PgDatabase),
+				Tbl = Source{[Schema="warehouse",Item="fact_order_items"]}[Data]
+			in
+				Tbl

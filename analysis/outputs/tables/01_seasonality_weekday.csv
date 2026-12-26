@@ -1,0 +1,8 @@
+day_of_week_iso,day_name,day_type,delivered_orders,merchandise_revenue,gmv,aov_merchandise,order_share_pct,revenue_share_pct
+1,Monday,Weekday,15660,2165304.06,2525637.77,138.27,16.28,16.43
+2,Tuesday,Weekday,15449,2113668.63,2463867.21,136.82,16.06,16.04
+3,Wednesday,Weekday,15041,2045363.94,2389046.04,135.99,15.63,15.52
+4,Thursday,Weekday,14281,1952575.56,2276928.67,136.73,14.84,14.81
+5,Friday,Weekday,13646,1904409.87,2215599.07,139.56,14.18,14.45
+6,Saturday,Weekend,10519,1456456.71,1697326.77,138.46,10.93,11.05
+7,Sunday,Weekend,11615,1543248.36,1804714.48,132.87,12.07,11.71

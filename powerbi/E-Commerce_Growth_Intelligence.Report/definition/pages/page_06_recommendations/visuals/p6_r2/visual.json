@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "p6_r2",
+  "position": {
+    "x": 650,
+    "y": 92,
+    "z": 0,
+    "height": 180,
+    "width": 610,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "2. CUSTOMER SATISFACTION [P1 - CRITICAL]\n• Finding: Late orders average 2.27★ vs 4.29★ on-time (p < 1e-300, r_rb = -0.64). 83.6% of late reviews were triggered pre-delivery.\n• Action: Move review survey triggers strictly post-delivery; send proactive alerts when dispatch misses shipping_limit_date.\n• KPI: Avg review score; 1-2★ share on delayed orders.\n• Risk/Limit: Observational association ≠ causation.",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "9.5pt",
+                      "fontWeight": "normal",
+                      "color": "#1E293B"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "p1_ins",
+  "position": {
+    "x": 900,
+    "y": 448,
+    "z": 0,
+    "height": 250,
+    "width": 360,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "STATIC HISTORICAL SNAPSHOT (Unfiltered Core 2017–2018)\nDoes NOT change dynamically with slicers:\n• 96,211 delivered orders | 93,104 core buyers (93,358 all-hist).\n• R$13.18M merch rev | R$15.37M GMV (NOT profit).\n• Late delivery: 6.79% core (6.77% all-hist).\n• Rating cliff: 2.27★ Late vs 4.29★ On-Time (83.6% pre-deliv).\n• All-hist repeat: 2,801 (3.00% raw) | 1,991 (2.13% >=24h).\n• Top 5% sellers drive 53.1% of revenue.",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "8.8pt",
+                      "fontWeight": "normal",
+                      "color": "#1E293B"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

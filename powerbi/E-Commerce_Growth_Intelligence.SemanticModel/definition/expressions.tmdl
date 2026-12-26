@@ -1,0 +1,5 @@
+expression PgServer = "localhost:5432" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 04c4d4d8-68c9-5bb1-88f0-a336ed1c1947
+
+expression PgDatabase = "ecommerce_analytics" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 674e5f87-c3a5-5646-ad69-aa0b57068885

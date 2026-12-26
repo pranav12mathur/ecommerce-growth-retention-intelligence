@@ -1,0 +1,53 @@
+table vw_customer_retention
+	lineageTag: 4e80ebb7-dd13-5168-bb14-b7f63a44aef1
+
+	column cohort_year_month
+		dataType: string
+		lineageTag: ccc3bb31-240d-5fd1-aff3-8a405fded63a
+		summarizeBy: none
+		sourceColumn: cohort_year_month
+
+	column month_number
+		dataType: int64
+		formatString: 0
+		lineageTag: e4b909f5-b9d5-5978-b08a-4ecb945b8178
+		summarizeBy: none
+		sourceColumn: month_number
+
+	column cohort_size
+		dataType: int64
+		formatString: #,##0
+		lineageTag: f5f98196-90f5-5a0a-850c-70778faf9c6b
+		summarizeBy: none
+		sourceColumn: cohort_size
+
+	column active_customers
+		dataType: int64
+		formatString: #,##0
+		lineageTag: a842d7f1-7f51-50e8-8129-fb3e615e60bb
+		summarizeBy: none
+		sourceColumn: active_customers
+
+	column retention_rate_pct
+		dataType: double
+		formatString: 0.00
+		lineageTag: 583185f9-4ea0-5d84-b144-60eb426b426c
+		summarizeBy: none
+		sourceColumn: retention_rate_pct
+
+	column cohort_merchandise_revenue
+		dataType: decimal
+		formatString: "R$" #,##0.00
+		lineageTag: 1973b8d9-3c73-59f8-8f8b-42352bee8191
+		summarizeBy: sum
+		sourceColumn: cohort_merchandise_revenue
+
+	partition 'vw_customer_retention' = m
+		mode: import
+		source =
+			let
+				Source = PostgreSQL.Database(PgServer, PgDatabase),
+				Tbl = Source{[Schema="analytics",Item="vw_customer_retention"]}[Data],
+				SelectedCols = Table.SelectColumns(Tbl, {"cohort_year_month", "month_number", "cohort_size", "active_customers", "retention_rate_pct", "cohort_merchandise_revenue"})
+			in
+				SelectedCols

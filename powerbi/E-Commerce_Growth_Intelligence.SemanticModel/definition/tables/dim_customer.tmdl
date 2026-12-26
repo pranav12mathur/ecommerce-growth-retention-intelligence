@@ -1,0 +1,51 @@
+table dim_customer
+	lineageTag: c7436367-4b7a-5df0-89e7-45424657f72d
+
+	column customer_id
+		dataType: string
+		isHidden
+		lineageTag: 1f9f8e2f-a524-5313-94fc-30253d046279
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column customer_unique_id
+		dataType: string
+		lineageTag: f990d14a-f840-5f1e-98d3-2357f335eb69
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+	column customer_zip_code_prefix
+		dataType: string
+		dataCategory: PostalCode
+		lineageTag: 6afc30d7-15dc-5d4f-8a30-3c78ba758b11
+		summarizeBy: none
+		sourceColumn: customer_zip_code_prefix
+
+	column customer_city
+		dataType: string
+		dataCategory: City
+		lineageTag: b547a335-ddc8-5ce8-8f3c-7bf450553f59
+		summarizeBy: none
+		sourceColumn: customer_city
+
+	column customer_state
+		dataType: string
+		dataCategory: StateOrProvince
+		lineageTag: fe77cfab-4d29-5d0b-b37e-79b7baf3c9b2
+		summarizeBy: none
+		sourceColumn: customer_state
+
+	column has_geo_match
+		dataType: boolean
+		lineageTag: 05e69a00-7bf0-5ff1-9d8f-7a866dda7d1f
+		summarizeBy: none
+		sourceColumn: has_geo_match
+
+	partition 'dim_customer' = m
+		mode: import
+		source =
+			let
+				Source = PostgreSQL.Database(PgServer, PgDatabase),
+				Tbl = Source{[Schema="warehouse",Item="dim_customer"]}[Data]
+			in
+				Tbl
